@@ -31,7 +31,7 @@
     font-size: 19px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    padding: 0 24px 96px;
+    padding: 0 24px 0;      /* footer band handles bottom spacing now */
   }
 
   /* subtle paper grain */
@@ -81,12 +81,16 @@
     margin-left: 10px;
   }
   .tagline {
-    margin-top: 18px;
+    margin-top: 20px;
     font-size: 21px;
+    line-height: 1.5;
     color: var(--ink-soft);
-    max-width: 34ch;
+    max-width: 38ch;
   }
   .tagline em { color: var(--accent-2); font-style: italic; }
+  .tagline .hl {
+    background: linear-gradient(transparent 62%, rgba(194,72,46,0.22) 0);
+  }
 
   /* ---- section ---- */
   section { margin-top: 52px; }
@@ -207,19 +211,6 @@
     font-family: var(--sans);
   }
 
-  /* ---- pull quote / cheeky ---- */
-  .pull {
-    font-size: 26px;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    max-width: 26ch;
-    margin: 4px 0;
-  }
-  .pull .hl {
-    background: linear-gradient(transparent 62%, rgba(194,72,46,0.22) 0);
-  }
-
   /* ---- socials ---- */
   .socials { display: flex; flex-wrap: wrap; gap: 22px; }
   .socials a {
@@ -243,20 +234,33 @@
   .socials a:hover { color: var(--accent); }
   .socials a:hover::after { transform: scaleX(1); }
 
-  /* ---- footer ---- */
+  /* ---- footer band: one full-viewport gradient that runs behind the footer,
+         the "hello" prompt, and the easter egg — background -> accent ---- */
+  .footer-band {
+    position: relative;
+    z-index: 1;
+    margin-top: 88px;
+    /* break out of the 24px body padding to span the full page width */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    /* eases from the page background into a solid accent floor; the accent is
+       anchored in px so it stays solid whether the egg is open or collapsed */
+    background: linear-gradient(180deg, var(--paper) 0px, var(--accent) 220px, var(--accent) 100%);
+    padding: 72px 24px 8px;
+  }
   footer {
-    margin-top: 64px;
-    padding-top: 22px;
-    border-top: 1px solid var(--rule);
+    max-width: 640px;
+    margin: 0 auto;
     font-family: var(--sans);
     font-size: 13px;
-    color: var(--ink-faint);
+    color: var(--ink-soft);
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px;
   }
-  footer .wink { color: var(--ink-soft); }
+  footer .wink { color: var(--ink-faint); }
 
   /* editable-placeholder hint */
   .todo {
@@ -269,21 +273,57 @@
     vertical-align: middle;
   }
 
-  /* ---- bottom "hello" easter egg ---- */
+  /* ---- bottom "hello" easter egg — click/tap to draw.
+         Sits inside .footer-band so the shared gradient shows through it. ---- */
   .hello-end {
-    margin-top: 80px;
-    margin-left: -24px;                 /* bleed to full container width */
-    margin-right: -24px;
-    padding: 72px 24px 84px;
+    position: relative;
+    z-index: 1;
+    /* transparent — the footer band's gradient is the backdrop */
+    background: none;
     text-align: center;
-    border-top: 1px solid var(--accent);
-    border-bottom: 1px solid var(--accent);
-    /* warm cream -> soft coral, echoing the mockup; hidden until revealed */
-    background: linear-gradient(180deg, var(--paper-2) 0%, #F7E1D8 100%);
-    opacity: 0;
-    transition: opacity 1.1s ease;
+    /* collapsed by default — click to open */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .6s cubic-bezier(.2,.7,.2,1);
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .hello-end.in { opacity: 1; }
+  .hello-end.open { max-height: 520px; }
+
+  .hello-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 8px 24px 40px;
+  }
+
+  /* the tappable prompt that sits below the footer, on the accent gradient */
+  .hello-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 auto;
+    padding: 20px 0 40px;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(250, 247, 240, 0.82);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.25s ease, opacity 0.4s ease;
+  }
+  .hello-hint:hover { color: #fff; }
+  .hello-hint .grip {
+    width: 46px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(250, 247, 240, 0.5);
+    transition: background 0.25s ease;
+  }
+  .hello-hint:hover .grip { background: #fff; }
+  .hello-hint-wrap { text-align: center; }
+  body.egg-open .hello-hint { opacity: 0; pointer-events: none; }
 
   .hello-end .hello-svg {
     display: block;
@@ -294,18 +334,16 @@
   }
   .hello-end .hello-svg path {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--paper);                /* white-ish, to read on the accent */
     stroke-width: 60;                    /* native units from the source SVG */
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-dasharray: 6200;              /* >= longest path length */
-    stroke-dashoffset: 6200;
+    /* dasharray + dashoffset are set per-path from each path's true length;
+       the draw animation runs once when .open is added */
   }
-  .hello-end.in .hello-svg path {
-    animation: hello-write 2.6s cubic-bezier(.65,0,.35,1) .3s forwards;
+  .hello-end.open .hello-svg path {
+    animation: hello-write 2.4s cubic-bezier(.65,0,.35,1) forwards;
   }
-  /* second stroke (the "ello") starts a beat after the "h" */
-  .hello-end.in .hello-svg path:nth-child(2) { animation-delay: .55s; }
   @keyframes hello-write { to { stroke-dashoffset: 0; } }
 
   .hello-end .grass {
@@ -313,39 +351,36 @@
     font-family: var(--serif);
     font-style: italic;
     font-size: 23px;
-    color: var(--accent-2);
+    color: rgba(250, 247, 240, 0.92);
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity .8s ease 2.2s, transform .8s ease 2.2s;
+    transition: opacity .6s ease 1.8s, transform .6s ease 1.8s;
   }
-  .hello-end.in .grass { opacity: 1; transform: none; }
+  .hello-end.open .grass { opacity: 1; transform: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .hello-end .hello-svg path { animation: none !important; stroke-dashoffset: 0; }
-    .hello-end .grass { transition: opacity .4s ease; transform: none; }
+    .hello-end { transition: max-height .25s ease; }
+    .hello-end.open .hello-svg path { animation: none; stroke-dashoffset: 0 !important; }
+    .hello-end .grass { transition: opacity .3s ease; transform: none; }
   }
 
   @media (max-width: 600px) {
-    body { font-size: 18px; padding: 0 20px 88px; }
+    body { font-size: 18px; padding: 0 20px 0; }
     .wrap { padding-top: 60px; }
     .name { font-size: 34px; }
     .tagline { font-size: 19px; }
-    .pull { font-size: 22px; max-width: none; }
     section { margin-top: 44px; }
-    /* two clean columns instead of auto-fill squeezing to one awkward width */
     .favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    /* keep the easter egg bleeding to the narrower gutter */
-    .hello-end { margin-left: -20px; margin-right: -20px; padding: 60px 20px 72px; }
+    .footer-band { padding: 52px 20px 40px; }
+    .hello-inner { padding: 60px 20px 72px; }
     .hello-end .grass { font-size: 20px; }
   }
 
   @media (max-width: 400px) {
-    body { padding: 0 16px 84px; }
+    body { padding: 0 16px 0; }
     .name { font-size: 30px; }
-    .pull { font-size: 21px; }
-    .favs { grid-template-columns: 1fr; }   /* single column, no cramped cards */
+    .favs { grid-template-columns: 1fr; }
     footer { flex-direction: column; gap: 4px; }
-    .hello-end { margin-left: -16px; margin-right: -16px; }
   }
 
   @media print {
@@ -353,24 +388,23 @@
     .reveal { opacity: 1 !important; transform: none !important; }
     a.row .arrow { display: none; }
     section { margin-top: 24px; page-break-inside: avoid; }
-    .hello-end { opacity: 1 !important; border-color: var(--rule); page-break-inside: avoid; }
-    .hello-end .hello-svg path { stroke-dashoffset: 0 !important; }
-    .hello-end .grass { opacity: 1 !important; transform: none !important; }
+    .footer-band { background: none; padding: 22px 0 0; border-top: 1px solid var(--rule); }
+    footer, footer .wink { color: var(--ink-faint); }
+    .hello-end { max-height: none !important; page-break-inside: avoid; }
+    .hello-end .hello-svg path { stroke: var(--ink) !important; stroke-dashoffset: 0 !important; animation: none !important; }
+    .hello-end .grass { color: var(--accent-2) !important; opacity: 1 !important; transform: none !important; }
+    .hello-hint-wrap { display: none; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
 
+    <!-- SINGLE INTRO — name + merged tagline/currently opener -->
     <header class="reveal">
       <h1 class="name">Till Zippel<span class="dot">.</span><span class="pronoun">he/him</span></h1>
-      <p class="tagline">I build small things on the web, break a few of them, and get <em>far</em> too invested in software that feels good to use.</p>
+      <p class="tagline">I build small things on the web, break a few of them, and get <em>far</em> too invested in software that feels good to use. Currently shipping side projects, collecting apps like trading cards, and pretending my tab count is fine <span class="hl">(it's not)</span>.</p>
     </header>
-
-    <!-- CURRENTLY / cheeky opener -->
-    <section class="reveal">
-      <p class="pull">Currently: shipping side projects, collecting apps like trading cards, and pretending my tab count is fine <span class="hl">(it's not)</span>.</p>
-    </section>
 
     <!-- MAKING -->
     <section class="reveal">
@@ -396,8 +430,6 @@
         </li>
       </ul>
     </section>
-
-    <!-- WRITING (cut for now — re-add when there are posts) -->
 
     <!-- FAVOURITE SOFTWARE -->
     <section class="reveal">
@@ -433,7 +465,7 @@
       </div>
     </section>
 
-    <!-- SOCIALS / footer -->
+    <!-- SOCIALS -->
     <section class="reveal">
       <div class="eyebrow">Find me</div>
       <div class="socials">
@@ -443,28 +475,38 @@
       </div>
     </section>
 
+  </div>
+
+  <!-- FOOTER + "HELLO" EASTER EGG — all sharing one gradient band -->
+  <div class="footer-band">
     <footer class="reveal">
       <span class="wink">Made in an afternoon, tweaked ever since.</span>
       <span>© 2026 Till Zippel</span>
     </footer>
 
-    <!-- BOTTOM "HELLO" EASTER EGG — Apple lettering, drawn on scroll-in -->
-    <div class="hello-end reveal" aria-label="hello — you've reached the bottom. touch grass?">
+    <!-- click the prompt to draw the hello; click it again to close -->
+    <div class="hello-hint-wrap">
+      <button class="hello-hint" type="button" aria-expanded="false" aria-controls="hello-egg">
+        <span class="grip" aria-hidden="true"></span>go on, tickle it
+      </button>
+    </div>
+  <div class="hello-end" id="hello-egg" aria-label="hello">
+    <div class="hello-inner">
       <svg class="hello-svg" viewBox="-139.06 -39 2564.12 806.16" role="img" aria-hidden="true">
         <g transform="scale(1, -1) translate(0, -728.156005859375)">
+          <!-- path 1: the tall ascender of the 'h' — drawn first -->
           <path d="M-109.06069946289062,95.92639923095703 C1.9544999599456787,157.6403045654297 103.11389923095703,236.9969940185547 217.881103515625,372.07550048828125 C296,464.2846984863281 337.9999084472656,569.5725708007812 340,642.1939697265625 C341,696.1920166015625 314.6702880859375,737.156005859375 266,737.156005859375 C212,737.156005859375 178,696.1920166015625 157,602.1610107421875 C134,498.82000732421875 117,380.239990234375 74,0 "/>
+          <!-- path 2: the bump of the 'h' + 'ello' -->
           <path d="M78.21453094482422,37.160953521728516 C100.22924041748047,230.68260192871094 184,372 291,372 C355,372 395.6745910644531,321 384.1253967285156,248 C377.6238098144531,205 370.0873107910156,161 361.3063049316406,110 C351.0714111328125,46 380.3254089355469,-4 468.96173095703125,-4 C598.2246704101562,-4 739.2435302734375,67.83381652832031 811.4124145507812,179.0941619873047 C836,217 846,251 847,284 C848,344 814,389 754,389 C678,389 620,303 620,193 C620,75 684,-8 819.9180908203125,-8 C1004.7244873046875,-8 1209.4246826171875,213.84754943847656 1303.4808349609375,461.42327880859375 C1330.037353515625,531.3258056640625 1340,596.2349243164062 1340,641.593994140625 C1340,695.3764038085938 1323,736.673583984375 1275,736.673583984375 C1228,736.673583984375 1197,700.1784057617188 1169,642.5543823242188 C1136.1939697265625,575.7216186523438 1111.927734375,479.32598876953125 1102,370.3599853515625 C1077,96.94000244140625 1133,-4 1266.152099609375,-4 C1427.6083984375,-4 1607.1151123046875,220.92921447753906 1698.771728515625,462.18878173828125 C1725.037353515625,531.3258056640625 1735,596.2349243164062 1735,641.593994140625 C1735,695.3764038085938 1718,736.673583984375 1670,736.673583984375 C1623,736.673583984375 1592,700.1784057617188 1564,642.5543823242188 C1531.1939697265625,575.7216186523438 1506.927734375,479.32598876953125 1497,370.3599853515625 C1472,96.94000244140625 1528,-4 1646.906005859375,-4 C1765.623779296875,-4 1830.114990234375,99.48485565185547 1868.77880859375,209.3712158203125 C1907,318 1954,385 2052,385 C2133,385 2197,325 2197,212 C2197,87 2115.90087890625,-7 2013.41845703125,-8 C1923.234130859375,-9 1864,64 1870,174 C1877,296 1951,385 2048,385 C2104,385 2151.03564453125,360.1071472167969 2188,333 C2288.21435546875,259.8928527832031 2365.4287109375,305.0714416503906 2395,377.3571472167969 "/>
         </g>
       </svg>
       <p class="grass">you've reached the bottom. touch grass?</p>
     </div>
-
+  </div>
   </div>
 
   <script>
     // Assemble the email at runtime so scrapers don't get a plain address.
-    // Parts are split; joined only in the browser. Falls back to a LinkedIn
-    // link if JS is disabled (see the href in the markup).
     (function () {
       var user = ['till', 'zippel'].join('');
       var domain = ['proton', 'me'].join('.');
@@ -477,14 +519,6 @@
       }
     })();
 
-    // Give each 'hello' stroke a dasharray that matches its true length so the
-    // handwriting draw is precise regardless of the raw path geometry.
-    document.querySelectorAll('.hello-svg path').forEach(function (p) {
-      var len = p.getTotalLength();
-      p.style.strokeDasharray = len;
-      p.style.strokeDashoffset = len;
-    });
-
     // staggered reveal on load + scroll
     const items = [...document.querySelectorAll('.reveal')];
     const io = new IntersectionObserver((entries) => {
@@ -496,13 +530,60 @@
       el.style.transitionDelay = Math.min(i * 70, 420) + 'ms';
       io.observe(el);
     });
-    // the easter egg shouldn't inherit a stagger delay — it fires on its own
-    const egg = document.querySelector('.hello-end');
-    if (egg) egg.style.transitionDelay = '0ms';
-    // ensure above-the-fold items animate immediately
     requestAnimationFrame(() => {
       items.slice(0, 3).forEach(el => el.classList.add('in'));
     });
+
+    /* ---- click-to-open "hello" ----
+       Click the prompt and the panel opens, drawing the lettering: the tall
+       'h' stroke (path 1) first, then the rest (path 2). Click again to close. */
+    (function () {
+      const egg  = document.querySelector('.hello-end');
+      const hint = document.querySelector('.hello-hint');
+      if (!egg || !hint) return;
+
+      const paths = [...egg.querySelectorAll('.hello-svg path')];
+
+      // Measure each path so the handwriting draw is exact regardless of the raw
+      // geometry. Path 1 is the tall 'h' ascender and completes before path 2.
+      const lens = paths.map(p => p.getTotalLength());
+      let cumulative = 0;
+      const totalLen = lens.reduce((a, b) => a + b, 0);
+      paths.forEach((p, i) => {
+        // dash the full pen path so path 2 waits for path 1 via its delay
+        p.style.strokeDasharray  = lens[i];
+        p.style.strokeDashoffset = lens[i];
+        // stagger: each path starts once the ones before it have finished
+        const frac = cumulative / totalLen;
+        p.style.animationDelay = (frac * 2.4).toFixed(2) + 's';
+        p.style.animationDuration = ((lens[i] / totalLen) * 2.4).toFixed(2) + 's';
+        cumulative += lens[i];
+      });
+
+      function open() {
+        egg.classList.add('open');
+        document.body.classList.add('egg-open');
+        hint.setAttribute('aria-expanded', 'true');
+        // restart the draw from scratch each time it opens
+        paths.forEach(p => {
+          p.style.strokeDashoffset = p.getTotalLength();
+          p.style.animation = 'none';
+          // force reflow so the animation re-triggers
+          void p.getBoundingClientRect();
+          p.style.animation = '';
+        });
+        egg.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }
+      function close() {
+        egg.classList.remove('open');
+        document.body.classList.remove('egg-open');
+        hint.setAttribute('aria-expanded', 'false');
+      }
+
+      hint.addEventListener('click', open);
+      // clicking anywhere inside the open panel closes it again
+      egg.addEventListener('click', () => { if (egg.classList.contains('open')) close(); });
+    })();
   </script>
 </body>
 </html>
