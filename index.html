@@ -364,6 +364,66 @@
     .hello-end .grass { transition: opacity .3s ease; transform: none; }
   }
 
+  /* ---- version-switch flyover (bottom-right) ---- */
+  .flyover {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    max-width: 44px;                     /* collapsed: just the dot */
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(28,26,23,0.18);
+    transition: max-width .45s cubic-bezier(.2,.7,.2,1), background .25s ease, box-shadow .25s ease;
+  }
+  .flyover .swatch {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    /* preview of the OTHER theme's accent */
+    background: #2E5C9E;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.6);
+  }
+  .flyover .label {
+    opacity: 0;
+    max-width: 0;
+    margin-left: 0;
+    transition: opacity .3s ease, max-width .45s ease, margin-left .45s ease;
+  }
+  .flyover:hover,
+  .flyover:focus-visible {
+    max-width: 320px;
+    background: var(--accent-2);
+    box-shadow: 0 8px 26px rgba(28,26,23,0.26);
+  }
+  .flyover:hover .label,
+  .flyover:focus-visible .label {
+    opacity: 1;
+    max-width: 260px;
+    margin-left: 10px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flyover, .flyover .label { transition: none; }
+  }
+  @media (max-width: 600px) {
+    /* on small screens, always show the full label — no hover to rely on */
+    .flyover { max-width: 320px; right: 14px; bottom: 14px; }
+    .flyover .label { opacity: 1; max-width: 260px; margin-left: 10px; }
+  }
+  @media print { .flyover { display: none; } }
+
   @media (max-width: 600px) {
     body { font-size: 18px; padding: 0 20px 0; }
     .wrap { padding-top: 60px; }
@@ -504,6 +564,12 @@
     </div>
   </div>
   </div>
+
+  <!-- version-switch flyover: warm -> blue -->
+  <a class="flyover" href="/bloo/" title="Visit the blue version">
+    <span class="swatch" aria-hidden="true"></span>
+    <span class="label">British? Visit the bloo site →</span>
+  </a>
 
   <script>
     // Assemble the email at runtime so scrapers don't get a plain address.
