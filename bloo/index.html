@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Till Zippel — blue</title>
+<style>
+  :root {
+    --paper: #FAF7F0;
+    --paper-2: #F3EEE3;
+    --ink: #1C1A17;
+    --ink-soft: #56514A;
+    --ink-faint: #8C867C;
+    --accent: #2E5C9E;      /* cobalt blue */
+    --accent-2: #1C3A6E;    /* deep navy */
+    --rule: #E2DBCC;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Menlo", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: hidden; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 24px 0;      /* footer band handles bottom spacing now */
+  }
+
+  /* subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+    background-image: radial-gradient(rgba(0,0,0,0.018) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding-top: 88px;
+  }
+
+  /* ---- reveal animation ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---- header ---- */
+  header { margin-bottom: 8px; }
+  .name {
+    font-size: 42px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .name .dot { color: var(--accent); }
+  .pronoun {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    text-transform: lowercase;
+    vertical-align: middle;
+    margin-left: 10px;
+  }
+  .tagline {
+    margin-top: 20px;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 38ch;
+  }
+  .tagline em { color: var(--accent-2); font-style: italic; }
+  .tagline .hl {
+    background: linear-gradient(transparent 62%, rgba(46,92,158,0.22) 0);
+  }
+
+  /* ---- section ---- */
+  section { margin-top: 52px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ---- link list (ja.mt style) ---- */
+  ul.list { list-style: none; }
+  ul.list li {
+    border-bottom: 1px solid var(--rule);
+  }
+  ul.list li:first-child { border-top: 1px solid var(--rule); }
+  a.row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 4px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: padding-left 0.25s ease, color 0.25s ease;
+  }
+  a.row:hover { padding-left: 14px; color: var(--accent); }
+  a.row .lead { display: flex; align-items: baseline; gap: 12px; }
+  a.row .title { font-size: 19px; }
+  a.row .note {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  a.row .arrow {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink-faint);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  a.row:hover .arrow { opacity: 1; transform: none; color: var(--accent); }
+
+  /* ---- favourites grid ---- */
+  .favs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .fav {
+    background: var(--paper);
+    padding: 16px 16px 18px;
+  }
+  .fav .app {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .fav .why {
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* ---- about grid ---- */
+  .about-grid { display: grid; gap: 26px; }
+  .about-block .h {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    margin-bottom: 8px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 5px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-soft);
+  }
+  a.chip {
+    text-decoration: none;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  a.chip:hover { color: var(--accent); border-color: var(--accent); }
+  .facts { list-style: none; }
+  .facts li {
+    font-size: 18px;
+    color: var(--ink-soft);
+    padding: 7px 0 7px 26px;
+    position: relative;
+  }
+  .facts li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--sans);
+  }
+
+  /* ---- socials ---- */
+  .socials { display: flex; flex-wrap: wrap; gap: 22px; }
+  .socials a {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .socials a::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 100%; height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .socials a:hover { color: var(--accent); }
+  .socials a:hover::after { transform: scaleX(1); }
+
+  /* ---- footer band: one full-viewport gradient that runs behind the footer,
+         the "hello" prompt, and the easter egg — background -> accent ---- */
+  .footer-band {
+    position: relative;
+    z-index: 1;
+    margin-top: 88px;
+    /* break out of the 24px body padding to span the full page width */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    /* eases from the page background into a solid accent floor; the accent is
+       anchored in px so it stays solid whether the egg is open or collapsed */
+    background: linear-gradient(180deg, var(--paper) 0px, var(--accent) 220px, var(--accent) 100%);
+    padding: 72px 24px 8px;
+  }
+  footer {
+    max-width: 640px;
+    margin: 0 auto;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer .wink { color: var(--ink-faint); }
+
+  /* editable-placeholder hint */
+  .todo {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px dashed var(--accent);
+    border-radius: 4px;
+    padding: 1px 5px;
+    vertical-align: middle;
+  }
+
+  /* ---- bottom "hello" easter egg — click/tap to draw.
+         Sits inside .footer-band so the shared gradient shows through it. ---- */
+  .hello-end {
+    position: relative;
+    z-index: 1;
+    /* transparent — the footer band's gradient is the backdrop */
+    background: none;
+    text-align: center;
+    /* collapsed by default — click to open */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .6s cubic-bezier(.2,.7,.2,1);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .hello-end.open { max-height: 520px; }
+
+  .hello-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 8px 24px 40px;
+  }
+
+  /* the tappable prompt that sits below the footer, on the accent gradient */
+  .hello-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 auto;
+    padding: 20px 0 40px;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(250, 247, 240, 0.82);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.25s ease, opacity 0.4s ease;
+  }
+  .hello-hint:hover { color: #fff; }
+  .hello-hint .grip {
+    width: 46px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(250, 247, 240, 0.5);
+    transition: background 0.25s ease;
+  }
+  .hello-hint:hover .grip { background: #fff; }
+  .hello-hint-wrap { text-align: center; }
+  body.egg-open .hello-hint { opacity: 0; pointer-events: none; }
+
+  .hello-end .hello-svg {
+    display: block;
+    margin: 0 auto;
+    width: min(300px, 66vw);
+    height: auto;
+    overflow: visible;
+  }
+  .hello-end .hello-svg path {
+    fill: none;
+    stroke: var(--paper);                /* white-ish, to read on the accent */
+    stroke-width: 60;                    /* native units from the source SVG */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* dasharray + dashoffset are set per-path from each path's true length;
+       the draw animation runs once when .open is added */
+  }
+  .hello-end.open .hello-svg path {
+    animation: hello-write 2.4s cubic-bezier(.65,0,.35,1) forwards;
+  }
+  @keyframes hello-write { to { stroke-dashoffset: 0; } }
+
+  .hello-end .grass {
+    margin-top: 26px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 23px;
+    color: rgba(250, 247, 240, 0.92);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .6s ease 1.8s, transform .6s ease 1.8s;
+  }
+  .hello-end.open .grass { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hello-end { transition: max-height .25s ease; }
+    .hello-end.open .hello-svg path { animation: none; stroke-dashoffset: 0 !important; }
+    .hello-end .grass { transition: opacity .3s ease; transform: none; }
+  }
+
+  /* ---- version-switch flyover (bottom-right) ---- */
+  .flyover {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    max-width: 44px;                     /* collapsed: just the dot */
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(28,26,23,0.18);
+    transition: max-width .45s cubic-bezier(.2,.7,.2,1), background .25s ease, box-shadow .25s ease;
+  }
+  .flyover .swatch {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    /* preview of the OTHER theme's accent (warm terracotta) */
+    background: #C2482E;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.6);
+  }
+  .flyover .label {
+    opacity: 0;
+    max-width: 0;
+    margin-left: 0;
+    transition: opacity .3s ease, max-width .45s ease, margin-left .45s ease;
+  }
+  .flyover:hover,
+  .flyover:focus-visible {
+    max-width: 340px;
+    background: var(--accent-2);
+    box-shadow: 0 8px 26px rgba(28,26,23,0.26);
+  }
+  .flyover:hover .label,
+  .flyover:focus-visible .label {
+    opacity: 1;
+    max-width: 280px;
+    margin-left: 10px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flyover, .flyover .label { transition: none; }
+  }
+  @media (max-width: 600px) {
+    /* on small screens, always show the full label — no hover to rely on */
+    .flyover { max-width: 340px; right: 14px; bottom: 14px; }
+    .flyover .label { opacity: 1; max-width: 280px; margin-left: 10px; }
+  }
+  @media print { .flyover { display: none; } }
+
+  @media (max-width: 600px) {
+    body { font-size: 18px; padding: 0 20px 0; }
+    .wrap { padding-top: 60px; }
+    .name { font-size: 34px; }
+    .tagline { font-size: 19px; }
+    section { margin-top: 44px; }
+    .favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-band { padding: 52px 20px 40px; }
+    .hello-inner { padding: 60px 20px 72px; }
+    .hello-end .grass { font-size: 20px; }
+  }
+
+  @media (max-width: 400px) {
+    body { padding: 0 16px 0; }
+    .name { font-size: 30px; }
+    .favs { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 4px; }
+  }
+
+  @media print {
+    body { padding: 0; font-size: 12px; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    a.row .arrow { display: none; }
+    section { margin-top: 24px; page-break-inside: avoid; }
+    .footer-band { background: none; padding: 22px 0 0; border-top: 1px solid var(--rule); }
+    footer, footer .wink { color: var(--ink-faint); }
+    .hello-end { max-height: none !important; page-break-inside: avoid; }
+    .hello-end .hello-svg path { stroke: var(--ink) !important; stroke-dashoffset: 0 !important; animation: none !important; }
+    .hello-end .grass { color: var(--accent-2) !important; opacity: 1 !important; transform: none !important; }
+    .hello-hint-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- SINGLE INTRO — name + merged tagline/currently opener -->
+    <header class="reveal">
+      <h1 class="name">Till Zippel<span class="dot">.</span><span class="pronoun">he/him</span></h1>
+      <p class="tagline">I build small things on the web, break a few of them, and get <em>far</em> too invested in software that feels good to use. Currently shipping side projects, collecting apps like trading cards, and pretending my tab count is fine <span class="hl">(it's not)</span>.</p>
+    </header>
+
+    <!-- MAKING -->
+    <section class="reveal">
+      <div class="eyebrow">Making</div>
+      <ul class="list">
+        <li>
+          <a class="row" href="https://github.com/rebootedtill/NotionSync" target="_blank" rel="noopener">
+            <span class="lead"><span class="title">NotionSync</span><span class="note">Python</span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="https://github.com/rebootedtill/Pryas-Escape-Plan" target="_blank" rel="noopener">
+            <span class="lead"><span class="title">Pryas Escape Plan</span><span class="note">MakeCode · TypeScript</span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="https://github.com/rebootedtill" target="_blank" rel="noopener">
+            <span class="lead"><span class="title">Everything else</span><span class="note">on GitHub</span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- FAVOURITE SOFTWARE -->
+    <section class="reveal">
+      <div class="eyebrow">In my dock</div>
+      <div class="favs">
+        <div class="fav"><div class="app">Dia</div><div class="why">The browser I actually don't dread opening.</div></div>
+        <div class="fav"><div class="app">Claude</div><div class="why">My rubber duck that talks back (usefully).</div></div>
+        <div class="fav"><div class="app">VS Code</div><div class="why">Home. 400 extensions, uses 3.</div></div>
+        <div class="fav"><div class="app">Notion</div><div class="why">Where my ideas go to be beautifully organised and never done.</div></div>
+        <div class="fav"><div class="app">Goodnotes</div><div class="why">Paper, but with infinite undo.</div></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="reveal">
+      <div class="eyebrow">About, sort of</div>
+      <div class="about-grid">
+        <div class="about-block">
+          <div class="h">On repeat lately</div>
+          <div class="chips">
+            <a class="chip" href="https://tv.apple.com/us/show/pluribus/umc.cmc.37axgovs2yozlyh3c2cmwzlza" target="_blank" rel="noopener">Pluribus</a>
+            <a class="chip" href="https://tv.apple.com/us/show/severance/umc.cmc.1srk2goyh2q2zdxcx605w8vtx" target="_blank" rel="noopener">Severance</a>
+          </div>
+        </div>
+        <div class="about-block">
+          <div class="h">Things that are true about me</div>
+          <ul class="facts">
+            <li>I can identify a scary number of fonts on sight. Useless at parties, thrilling to me.</li>
+            <li>I'll happily spend two hours automating a task that would've taken five minutes by hand.</li>
+            <li>Firmly believe anything edible belongs on a pizza. Yes, kiwi. Yes, pineapple. Fight me.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIALS -->
+    <section class="reveal">
+      <div class="eyebrow">Find me</div>
+      <div class="socials">
+        <a href="https://github.com/rebootedtill" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/till-zippel-6a2519380/" target="_blank" rel="noopener">LinkedIn</a>
+        <a id="email-link" href="https://www.linkedin.com/in/till-zippel-6a2519380/" target="_blank" rel="noopener">Email</a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FOOTER + "HELLO" EASTER EGG — all sharing one gradient band -->
+  <div class="footer-band">
+    <footer class="reveal">
+      <span class="wink">Made in an afternoon, tweaked ever since.</span>
+      <span>© 2026 Till Zippel</span>
+    </footer>
+
+    <!-- click the prompt to draw the hello; click it again to close -->
+    <div class="hello-hint-wrap">
+      <button class="hello-hint" type="button" aria-expanded="false" aria-controls="hello-egg">
+        <span class="grip" aria-hidden="true"></span>go on, tickle it
+      </button>
+    </div>
+  <div class="hello-end" id="hello-egg" aria-label="hello">
+    <div class="hello-inner">
+      <svg class="hello-svg" viewBox="-139.06 -39 2564.12 806.16" role="img" aria-hidden="true">
+        <g transform="scale(1, -1) translate(0, -728.156005859375)">
+          <!-- path 1: the tall ascender of the 'h' — drawn first -->
+          <path d="M-109.06069946289062,95.92639923095703 C1.9544999599456787,157.6403045654297 103.11389923095703,236.9969940185547 217.881103515625,372.07550048828125 C296,464.2846984863281 337.9999084472656,569.5725708007812 340,642.1939697265625 C341,696.1920166015625 314.6702880859375,737.156005859375 266,737.156005859375 C212,737.156005859375 178,696.1920166015625 157,602.1610107421875 C134,498.82000732421875 117,380.239990234375 74,0 "/>
+          <!-- path 2: the bump of the 'h' + 'ello' -->
+          <path d="M78.21453094482422,37.160953521728516 C100.22924041748047,230.68260192871094 184,372 291,372 C355,372 395.6745910644531,321 384.1253967285156,248 C377.6238098144531,205 370.0873107910156,161 361.3063049316406,110 C351.0714111328125,46 380.3254089355469,-4 468.96173095703125,-4 C598.2246704101562,-4 739.2435302734375,67.83381652832031 811.4124145507812,179.0941619873047 C836,217 846,251 847,284 C848,344 814,389 754,389 C678,389 620,303 620,193 C620,75 684,-8 819.9180908203125,-8 C1004.7244873046875,-8 1209.4246826171875,213.84754943847656 1303.4808349609375,461.42327880859375 C1330.037353515625,531.3258056640625 1340,596.2349243164062 1340,641.593994140625 C1340,695.3764038085938 1323,736.673583984375 1275,736.673583984375 C1228,736.673583984375 1197,700.1784057617188 1169,642.5543823242188 C1136.1939697265625,575.7216186523438 1111.927734375,479.32598876953125 1102,370.3599853515625 C1077,96.94000244140625 1133,-4 1266.152099609375,-4 C1427.6083984375,-4 1607.1151123046875,220.92921447753906 1698.771728515625,462.18878173828125 C1725.037353515625,531.3258056640625 1735,596.2349243164062 1735,641.593994140625 C1735,695.3764038085938 1718,736.673583984375 1670,736.673583984375 C1623,736.673583984375 1592,700.1784057617188 1564,642.5543823242188 C1531.1939697265625,575.7216186523438 1506.927734375,479.32598876953125 1497,370.3599853515625 C1472,96.94000244140625 1528,-4 1646.906005859375,-4 C1765.623779296875,-4 1830.114990234375,99.48485565185547 1868.77880859375,209.3712158203125 C1907,318 1954,385 2052,385 C2133,385 2197,325 2197,212 C2197,87 2115.90087890625,-7 2013.41845703125,-8 C1923.234130859375,-9 1864,64 1870,174 C1877,296 1951,385 2048,385 C2104,385 2151.03564453125,360.1071472167969 2188,333 C2288.21435546875,259.8928527832031 2365.4287109375,305.0714416503906 2395,377.3571472167969 "/>
+        </g>
+      </svg>
+      <p class="grass">you've reached the bottom. touch grass?</p>
+    </div>
+  </div>
+  </div>
+
+  <!-- version-switch flyover: blue -> warm -->
+  <a class="flyover" href="/" title="Back to the warm version">
+    <span class="swatch" aria-hidden="true"></span>
+    <span class="label">Rejoined the EU? Back to warm →</span>
+  </a>
+
+  <script>
+    // Assemble the email at runtime so scrapers don't get a plain address.
+    (function () {
+      var user = ['till', 'zippel'].join('');
+      var domain = ['proton', 'me'].join('.');
+      var addr = user + '@' + domain;
+      var el = document.getElementById('email-link');
+      if (el) {
+        el.setAttribute('href', 'mailto:' + addr);
+        el.removeAttribute('target');
+        el.removeAttribute('rel');
+      }
+    })();
+
+    // staggered reveal on load + scroll
+    const items = [...document.querySelectorAll('.reveal')];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((el, i) => {
+      el.style.transitionDelay = Math.min(i * 70, 420) + 'ms';
+      io.observe(el);
+    });
+    requestAnimationFrame(() => {
+      items.slice(0, 3).forEach(el => el.classList.add('in'));
+    });
+
+    /* ---- click-to-open "hello" ----
+       Click the prompt and the panel opens, drawing the lettering: the tall
+       'h' stroke (path 1) first, then the rest (path 2). Click again to close. */
+    (function () {
+      const egg  = document.querySelector('.hello-end');
+      const hint = document.querySelector('.hello-hint');
+      if (!egg || !hint) return;
+
+      const paths = [...egg.querySelectorAll('.hello-svg path')];
+
+      // Measure each path so the handwriting draw is exact regardless of the raw
+      // geometry. Path 1 is the tall 'h' ascender and completes before path 2.
+      const lens = paths.map(p => p.getTotalLength());
+      let cumulative = 0;
+      const totalLen = lens.reduce((a, b) => a + b, 0);
+      paths.forEach((p, i) => {
+        // dash the full pen path so path 2 waits for path 1 via its delay
+        p.style.strokeDasharray  = lens[i];
+        p.style.strokeDashoffset = lens[i];
+        // stagger: each path starts once the ones before it have finished
+        const frac = cumulative / totalLen;
+        p.style.animationDelay = (frac * 2.4).toFixed(2) + 's';
+        p.style.animationDuration = ((lens[i] / totalLen) * 2.4).toFixed(2) + 's';
+        cumulative += lens[i];
+      });
+
+      function open() {
+        egg.classList.add('open');
+        document.body.classList.add('egg-open');
+        hint.setAttribute('aria-expanded', 'true');
+        // restart the draw from scratch each time it opens
+        paths.forEach(p => {
+          p.style.strokeDashoffset = p.getTotalLength();
+          p.style.animation = 'none';
+          // force reflow so the animation re-triggers
+          void p.getBoundingClientRect();
+          p.style.animation = '';
+        });
+        egg.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }
+      function close() {
+        egg.classList.remove('open');
+        document.body.classList.remove('egg-open');
+        hint.setAttribute('aria-expanded', 'false');
+      }
+
+      hint.addEventListener('click', open);
+      // clicking anywhere inside the open panel closes it again
+      egg.addEventListener('click', () => { if (egg.classList.contains('open')) close(); });
+    })();
+  </script>
+</body>
+</html>
