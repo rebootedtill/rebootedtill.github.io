@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Till Zippel</title>
+<style>
+  :root {
+    --paper: #FAF7F0;
+    --paper-2: #F3EEE3;
+    --ink: #1C1A17;
+    --ink-soft: #56514A;
+    --ink-faint: #8C867C;
+    --accent: #C2482E;      /* warm terracotta */
+    --accent-2: #2E5C4F;    /* deep pine */
+    --rule: #E2DBCC;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Menlo", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: hidden; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 24px 96px;
+  }
+
+  /* subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+    background-image: radial-gradient(rgba(0,0,0,0.018) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding-top: 88px;
+  }
+
+  /* ---- reveal animation ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---- header ---- */
+  header { margin-bottom: 8px; }
+  .name {
+    font-size: 42px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .name .dot { color: var(--accent); }
+  .pronoun {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    text-transform: lowercase;
+    vertical-align: middle;
+    margin-left: 10px;
+  }
+  .tagline {
+    margin-top: 18px;
+    font-size: 21px;
+    color: var(--ink-soft);
+    max-width: 34ch;
+  }
+  .tagline em { color: var(--accent-2); font-style: italic; }
+
+  /* ---- section ---- */
+  section { margin-top: 52px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ---- link list (ja.mt style) ---- */
+  ul.list { list-style: none; }
+  ul.list li {
+    border-bottom: 1px solid var(--rule);
+  }
+  ul.list li:first-child { border-top: 1px solid var(--rule); }
+  a.row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 4px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: padding-left 0.25s ease, color 0.25s ease;
+  }
+  a.row:hover { padding-left: 14px; color: var(--accent); }
+  a.row .lead { display: flex; align-items: baseline; gap: 12px; }
+  a.row .title { font-size: 19px; }
+  a.row .note {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  a.row .arrow {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink-faint);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  a.row:hover .arrow { opacity: 1; transform: none; color: var(--accent); }
+
+  /* ---- favourites grid ---- */
+  .favs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 2px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .fav {
+    background: var(--paper);
+    padding: 16px 16px 18px;
+  }
+  .fav .app {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .fav .why {
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* ---- about grid ---- */
+  .about-grid { display: grid; gap: 26px; }
+  .about-block .h {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    margin-bottom: 8px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 5px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-soft);
+  }
+  .facts { list-style: none; }
+  .facts li {
+    font-size: 18px;
+    color: var(--ink-soft);
+    padding: 7px 0 7px 26px;
+    position: relative;
+  }
+  .facts li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--sans);
+  }
+
+  /* ---- pull quote / cheeky ---- */
+  .pull {
+    font-size: 26px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    max-width: 26ch;
+    margin: 4px 0;
+  }
+  .pull .hl {
+    background: linear-gradient(transparent 62%, rgba(194,72,46,0.22) 0);
+  }
+
+  /* ---- socials ---- */
+  .socials { display: flex; flex-wrap: wrap; gap: 22px; }
+  .socials a {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .socials a::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 100%; height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .socials a:hover { color: var(--accent); }
+  .socials a:hover::after { transform: scaleX(1); }
+
+  /* ---- footer ---- */
+  footer {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer .wink { color: var(--ink-soft); }
+
+  /* editable-placeholder hint */
+  .todo {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px dashed var(--accent);
+    border-radius: 4px;
+    padding: 1px 5px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 600px) {
+    body { font-size: 18px; padding: 0 20px 88px; }
+    .wrap { padding-top: 60px; }
+    .name { font-size: 34px; }
+    .tagline { font-size: 19px; }
+    .pull { font-size: 22px; max-width: none; }
+    section { margin-top: 44px; }
+    /* two clean columns instead of auto-fill squeezing to one awkward width */
+    .favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* on very narrow phones (iPhone 13 mini ~375px), keep everything readable */
+  }
+
+  @media (max-width: 400px) {
+    body { padding: 0 16px 84px; }
+    .name { font-size: 30px; }
+    .pull { font-size: 21px; }
+    .favs { grid-template-columns: 1fr; }   /* single column, no cramped cards */
+    footer { flex-direction: column; gap: 4px; }
+  }
+
+  @media print {
+    body { padding: 0; font-size: 12px; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    a.row .arrow { display: none; }
+    section { margin-top: 24px; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="reveal">
+      <h1 class="name">Till Zippel<span class="dot">.</span><span class="pronoun">he/him</span></h1>
+      <p class="tagline">I build small things on the web, break a few of them, and get <em>far</em> too invested in software that feels good to use.</p>
+    </header>
+
+    <!-- CURRENTLY / cheeky opener -->
+    <section class="reveal">
+      <p class="pull">Currently: shipping side projects, collecting apps like trading cards, and pretending my tab count is fine <span class="hl">(it's not)</span>.</p>
+    </section>
+
+    <!-- MAKING -->
+    <section class="reveal">
+      <div class="eyebrow">Making</div>
+      <ul class="list">
+        <li>
+          <a class="row" href="https://github.com/rebootedtill/NotionSync" target="_blank" rel="noopener">
+            <span class="lead"><span class="title">NotionSync</span><span class="note">Python</span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="https://github.com/rebootedtill/Pryas-Escape-Plan" target="_blank" rel="noopener">
+            <span class="lead"><span class="title">Pryas Escape Plan</span><span class="note">MakeCode · TypeScript</span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="https://github.com/rebootedtill" target="_blank" rel="noopener">
+            <span class="lead"><span class="title">Everything else</span><span class="note">on GitHub</span></span>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- WRITING (cut for now — re-add when there are posts) -->
+
+    <!-- FAVOURITE SOFTWARE -->
+    <section class="reveal">
+      <div class="eyebrow">In my dock</div>
+      <div class="favs">
+        <div class="fav"><div class="app">Dia</div><div class="why">The browser I actually don't dread opening.</div></div>
+        <div class="fav"><div class="app">Claude</div><div class="why">My rubber duck that talks back (usefully).</div></div>
+        <div class="fav"><div class="app">VS Code</div><div class="why">Home. 400 extensions, uses 3.</div></div>
+        <div class="fav"><div class="app">Notion</div><div class="why">Where my ideas go to be beautifully organised and never done.</div></div>
+        <div class="fav"><div class="app">GoodNotes</div><div class="why">Paper, but with infinite undo.</div></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="reveal">
+      <div class="eyebrow">About, sort of</div>
+      <div class="about-grid">
+        <div class="about-block">
+          <div class="h">On repeat lately</div>
+          <div class="chips">
+            <span class="chip">Pluribus</span>
+            <span class="chip">Severance</span>
+          </div>
+        </div>
+        <div class="about-block">
+          <div class="h">Things that are true about me</div>
+          <ul class="facts">
+            <li>I can identify a scary number of fonts on sight. Useless at parties, thrilling to me.</li>
+            <li>I'll happily spend two hours automating a task that would've taken five minutes by hand.</li>
+            <li>Firmly believe anything edible belongs on a pizza. Yes, kiwi. Yes, pineapple. Fight me.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIALS / footer -->
+    <section class="reveal">
+      <div class="eyebrow">Find me</div>
+      <div class="socials">
+        <a href="https://github.com/rebootedtill" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/till-zippel-6a2519380/" target="_blank" rel="noopener">LinkedIn</a>
+        <a id="email-link" href="https://www.linkedin.com/in/till-zippel-6a2519380/" target="_blank" rel="noopener">Email</a>
+      </div>
+    </section>
+
+    <footer class="reveal">
+      <span class="wink">Made in an afternoon, tweaked ever since.</span>
+      <span>© 2026 Till Zippel</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // Assemble the email at runtime so scrapers don't get a plain address.
+    // Parts are split; joined only in the browser. Falls back to a LinkedIn
+    // link if JS is disabled (see the href in the markup).
+    (function () {
+      var user = ['till', 'zippel'].join('');
+      var domain = ['proton', 'me'].join('.');
+      var addr = user + '@' + domain;
+      var el = document.getElementById('email-link');
+      if (el) {
+        el.setAttribute('href', 'mailto:' + addr);
+        el.removeAttribute('target');
+        el.removeAttribute('rel');
+      }
+    })();
+
+    // staggered reveal on load + scroll
+    const items = [...document.querySelectorAll('.reveal')];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((el, i) => {
+      el.style.transitionDelay = Math.min(i * 70, 420) + 'ms';
+      io.observe(el);
+    });
+    // ensure above-the-fold items animate immediately
+    requestAnimationFrame(() => {
+      items.slice(0, 3).forEach(el => el.classList.add('in'));
+    });
+  </script>
+</body>
+</html>
