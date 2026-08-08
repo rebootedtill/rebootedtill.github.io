@@ -145,7 +145,7 @@
   /* ---- favourites grid ---- */
   .favs {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     background: var(--rule);
     border: 1px solid var(--rule);
@@ -187,6 +187,11 @@
     border-radius: 999px;
     color: var(--ink-soft);
   }
+  a.chip {
+    text-decoration: none;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  a.chip:hover { color: var(--accent); border-color: var(--accent); }
   .facts { list-style: none; }
   .facts li {
     font-size: 18px;
@@ -351,8 +356,8 @@
         <div class="about-block">
           <div class="h">On repeat lately</div>
           <div class="chips">
-            <span class="chip">Pluribus</span>
-            <span class="chip">Severance</span>
+            <a class="chip" href="https://tv.apple.com/us/show/pluribus/umc.cmc.37axgovs2yozlyh3c2cmwzlza" target="_blank" rel="noopener">Pluribus</a>
+            <a class="chip" href="https://tv.apple.com/us/show/severance/umc.cmc.1srk2goyh2q2zdxcx605w8vtx" target="_blank" rel="noopener">Severance</a>
           </div>
         </div>
         <div class="about-block">
