@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 48 48" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-770,0)">
+        <rect id="Artboard2" x="770" y="0" width="48" height="48" style="fill:none;"/>
+        <clipPath id="_clip1">
+            <rect id="Artboard21" affinity:id="Artboard2" x="770" y="0" width="48" height="48"/>
+        </clipPath>
+        <g clip-path="url(#_clip1)">
+            <g transform="matrix(0.18193,0,0,0.165175,766.220654,-1.32114)">
+                <rect x="20.774" y="7.998" width="263.838" height="290.601" style="fill:rgb(14,14,13);"/>
+            </g>
+            <g transform="matrix(0.066667,0,0,0.066667,777.423143,9.974642)">
+                <g transform="matrix(500,0,0,500,53.402858,388.880374)">
+                    <path d="M0.227,-0.582L0.227,-0L0.384,-0L0.384,-0.582L0.598,-0.582L0.598,-0.714L0.013,-0.714L0.013,-0.582L0.227,-0.582Z" style="fill:rgb(235,235,235);fill-rule:nonzero;"/>
+                </g>
+                <g transform="matrix(500,0,0,500,328.902858,388.880374)">
+                    <rect x="0.06" y="-0.154" width="0.157" height="0.154" style="fill:rgb(61,107,255);fill-rule:nonzero;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
